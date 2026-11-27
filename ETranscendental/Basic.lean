@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 BeautifulPrinessxx. All rights reserved.
+Copyright (c) 2026 emmamoshiashvili. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: BeautifulPrinessxx
+Authors: emmamoshiashvili
 -/
 module
 

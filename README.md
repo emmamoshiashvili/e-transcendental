@@ -27,7 +27,7 @@ A full write-up, including a proof of the analytic lemma, is in [`paper/e_transc
 You need [elan](https://github.com/leanprover/elan) (the Lean version manager). Then:
 
 ```bash
-git clone https://github.com/BeautifulPrinessxx/e-transcendental
+git clone https://github.com/emmamoshiashvili/e-transcendental
 cd e-transcendental
 lake exe cache get   # downloads prebuilt Mathlib (several GB)
 lake build
