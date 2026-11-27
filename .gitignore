@@ -1,0 +1,6 @@
+.lake/
+*.olean
+*.pdf
+*.aux
+*.log
+*.out

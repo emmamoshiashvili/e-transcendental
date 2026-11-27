@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\DeclareMathOperator{\re}{Re}
+
+\title{The transcendence of $e$\\[4pt]
+\large A proof following Hermite, as formalized in Lean~4 with Mathlib}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that $e$ is not a root of any nonzero polynomial with integer coefficients
+(Hermite, 1873). The argument is split exactly as in the accompanying Lean~4 formalization
+\texttt{ETranscendental/Basic.lean}: an analytic approximation lemma (Lemma~\ref{lem:approx}),
+which is available in Mathlib as \texttt{LindemannWeierstrass.exp\_polynomial\_approx}
+(due to Yuyang Zhao), and an arithmetic argument (Theorem~\ref{thm:main}), which is the content
+of the formalization. The Lean statement proved is
+\[
+  \texttt{Transcendental}\ \mathbb{Z}\ \texttt{(Real.exp 1)},
+\]
+and the Lean kernel reports that the proof depends only on the standard axioms
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{abstract}
+
+\section{Statement}
+
+\begin{theorem}\label{thm:main}
+The number $e$ is transcendental: if $q \in \Z[X]$ and $q(e) = 0$, then $q = 0$.
+\end{theorem}
+
+Since every nonzero polynomial with rational coefficients has a nonzero integer multiple,
+this is the same as transcendence over $\Q$.
+
+\section{The analytic lemma}
+
+\begin{lemma}[Hermite's approximation]\label{lem:approx}
+Let $f \in \Z[X]$ with $f(0) \neq 0$. There is a constant $c \in \R$ such that for every prime
+$p > |f(0)|$ there exist $n \in \Z$ and $g \in \Z[X]$ with
+\begin{enumerate}
+  \item $p \nmid n$,
+  \item $\deg g \le p \deg f - 1$,
+  \item for every complex root $r$ of $f$,
+  \[
+     \bigl| \, n\, e^{r} - p\, g(r) \, \bigr| \;\le\; \frac{c^{p}}{(p-1)!}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix a prime $p > |f(0)|$, let $d = \deg f$, and put
+\[
+  h(x) = x^{p-1} f(x)^{p} \in \Z[X], \qquad N = \deg h = p d + p - 1,
+  \qquad H = \sum_{k=0}^{N} h^{(k)} .
+\]
+Then $H - H' = h$.
+
+\emph{An integral identity.} For $s \in \C$ and $t \in [0,1]$,
+\[
+  \frac{d}{dt}\Bigl( -e^{-ts} H(ts) \Bigr)
+  = s\, e^{-ts} \bigl( H(ts) - H'(ts) \bigr)
+  = s\, e^{-ts} h(ts),
+\]
+so
+\begin{equation}\label{eq:identity}
+  H(0)\, e^{s} - H(s) \;=\; e^{s}\, s \int_{0}^{1} e^{-ts}\, h(ts)\, dt .
+\end{equation}
+
+\emph{Arithmetic at $0$.} Write $h = \sum_j b_j x^j$. Then $h^{(k)}(0) = k!\, b_k$. Since
+$x^{p-1} \mid h$ we have $b_k = 0$ for $k < p-1$, and $b_{p-1} = f(0)^{p}$. For $k \ge p$ the
+number $k!\, b_k$ is divisible by $p!$. Hence
+\[
+  H(0) = (p-1)!\, f(0)^{p} + p!\, m \quad\text{for some } m \in \Z,
+  \qquad\text{so}\qquad
+  n := \frac{H(0)}{(p-1)!} = f(0)^{p} + p\, m \in \Z .
+\]
+As $0 < |f(0)| < p$ and $p$ is prime, $p \nmid f(0)^p$, so $p \nmid n$. This is~(1).
+
+\emph{Arithmetic at the roots.} For $k \ge p$, every coefficient of $h^{(k)}$ has the form
+$\tfrac{j!}{(j-k)!} b_j$, which is divisible by $k!$ and hence by $p!$. So
+$\sum_{k \ge p} h^{(k)} = p!\, G$ for some $G \in \Z[X]$ with $\deg G \le N - p = pd - 1$.
+If $f(r) = 0$, then $r$ is a root of $h$ of multiplicity at least $p$, so $h^{(k)}(r) = 0$ for
+$k < p$, and therefore
+\[
+  \frac{H(r)}{(p-1)!} = \frac{p!\, G(r)}{(p-1)!} = p\, G(r).
+\]
+Put $g = G$; this gives~(2).
+
+\emph{The estimate.} Dividing \eqref{eq:identity} at $s = r$ by $(p-1)!$ gives
+\[
+  n\, e^{r} - p\, g(r) \;=\; \frac{1}{(p-1)!}\; e^{r}\, r \int_0^1 e^{-tr}\, h(tr)\, dt .
+\]
+For $t \in [0,1]$ we have $|e^{-tr}| \le e^{|r|}$ and
+\[
+  |h(tr)| = |tr|^{p-1} |f(tr)|^{p} \le \Bigl( \max(|r|,1) \cdot \max_{u \in [0,1]} |f(ur)| \Bigr)^{p}.
+\]
+So $|n e^r - p\, g(r)| \le A_r B_r^{\,p} / (p-1)!$ with $A_r, B_r$ depending only on $f$ and $r$.
+Since $f$ has finitely many roots, taking $c = \max_r \max(A_r B_r, B_r, 1)$ gives
+$A_r B_r^{\,p} \le c^{p}$ for all $p \ge 1$, which is~(3).
+\end{proof}
+
+\section{Proof of the theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose $q = \sum_{k=0}^{m} a_k X^k \in \Z[X]$ is nonzero with $q(e) = 0$. Let $j$ be the
+least index with $a_j \neq 0$ (the trailing degree of $q$). Dividing $\sum_k a_k e^k = 0$ by
+$e^{j}$ gives
+\begin{equation}\label{eq:relation}
+  a_j + \sum_{k \in R} a_k\, e^{\,k-j} = 0,
+  \qquad R = \{0, 1, \dots, m\} \setminus \{j\}.
+\end{equation}
+
+\emph{The auxiliary polynomial.} Let
+\[
+  f(X) = \prod_{k \in R} \bigl( X - (k - j) \bigr) \in \Z[X].
+\]
+Its roots are the integers $k - j$ for $k \in R$, all nonzero, so
+$f(0) = \prod_{k \in R} \bigl(-(k-j)\bigr) \neq 0$. Let $c$ be the constant given by
+Lemma~\ref{lem:approx} for this $f$, and put $A = \sum_{k \in R} |a_k|$.
+
+\emph{Choice of $p$.} Since $|c|^{n}/n! \to 0$, there is $N_0$ such that
+$(A+1)\,|c|\, |c|^{n}/n! < 1$ for all $n \ge N_0$. Choose a prime
+\[
+  p \;>\; N_0 + |f(0)| + |a_j| + 1 .
+\]
+Lemma~\ref{lem:approx} provides $n \in \Z$ with $p \nmid n$ and $g \in \Z[X]$ such that for each
+$k \in R$
+\[
+  \varepsilon_k := n\, e^{\,k-j} - p\, g(k-j) \quad\text{satisfies}\quad
+  |\varepsilon_k| \le \frac{c^{p}}{(p-1)!} .
+\]
+
+\emph{An integer that is too small.} Consider the integer
+\[
+  M = n\, a_j + p \sum_{k \in R} a_k\, g(k-j) \in \Z .
+\]
+Multiplying \eqref{eq:relation} by $n$ and substituting $n e^{k-j} = p\,g(k-j) + \varepsilon_k$:
+\[
+  0 = n a_j + \sum_{k \in R} a_k \bigl( p\, g(k-j) + \varepsilon_k \bigr)
+    = M + \sum_{k \in R} a_k\, \varepsilon_k ,
+\]
+so
+\[
+  |M| \le \sum_{k \in R} |a_k|\, |\varepsilon_k|
+      \le A\, \frac{c^{p}}{(p-1)!}
+      \le (A+1)\, |c| \cdot \frac{|c|^{\,p-1}}{(p-1)!}
+      < 1,
+\]
+using $p - 1 \ge N_0$.
+
+\emph{An integer that is not divisible by $p$.} If $p \mid M$, then $p \mid n\, a_j$, so
+$p \mid n$ or $p \mid a_j$. The first is excluded by the lemma; the second is impossible because
+$0 < |a_j| < p$. Hence $p \nmid M$, in particular $M \neq 0$, so $|M| \ge 1$.
+
+This contradicts $|M| < 1$. Therefore no such $q$ exists, and $e$ is transcendental.
+\end{proof}
+
+\section{Remarks on the formalization}
+
+\begin{remark}
+The Lean file \texttt{ETranscendental/Basic.lean} follows the proof above:
+\begin{itemize}
+  \item \texttt{LindemannWeierstrass.intCast\_add\_sum\_mul\_exp\_ne\_zero} is the core
+        argument in the following form: if $S$ is a finite set of nonzero integers and
+        $a \neq 0$, then $a + \sum_{t \in S} b_t\, e^{t} \neq 0$ for all integers $b_t$.
+        Its proof builds $f = \prod_{t \in S}(X - t)$, applies Lemma~\ref{lem:approx}, and
+        compares $\lVert M \rVert < 1$ with $1 \le |M|$;
+  \item Lemma~\ref{lem:approx} is Mathlib's
+        \texttt{LindemannWeierstrass.exp\_polynomial\_approx};
+  \item the limit $|c|^{n}/n! \to 0$ is Mathlib's
+        \texttt{FloorSemiring.tendsto\_pow\_div\_factorial\_atTop}, and the prime is chosen with
+        \texttt{Nat.exists\_infinite\_primes};
+  \item \texttt{Real.transcendental\_exp\_one} rewrites $q(e) = 0$ in $\C$ as
+        $\sum_{k} a_k e^{k} = 0$, divides by $e^{j}$ for the trailing degree $j$, and applies the
+        core lemma with $S = \{k - j : k \neq j\}$.
+\end{itemize}
+It was checked against Mathlib commit \texttt{8ec7bd8} (27~November~2026, Lean
+\texttt{v4.37.0-rc1}); \texttt{\#print axioms} reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\end{remark}
+
+\begin{remark}
+The same method, with the roots $k - j$ replaced by arbitrary algebraic numbers and a
+symmetrization over Galois conjugates, proves the Lindemann--Weierstrass theorem, of which the
+transcendence of $e$ and of $\pi$ are special cases.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{hermite}
+C.~Hermite, \emph{Sur la fonction exponentielle}, Comptes Rendus de l'Acad\'emie des Sciences
+\textbf{77} (1873), 18--24, 74--79, 226--233, 285--293.
+\bibitem{jacobson}
+N.~Jacobson, \emph{Basic Algebra I}, 2nd ed., W.~H.~Freeman, 1985, Section~4.12.
+\bibitem{mathlib}
+The Mathlib Community, \emph{Mathlib}, file
+\texttt{Mathlib/NumberTheory/Transcendental/Lindemann/AnalyticalPart.lean},
+\url{https://github.com/leanprover-community/mathlib4}.
+\end{thebibliography}
+
+\end{document}
